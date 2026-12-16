@@ -1,0 +1,548 @@
+/* =====================================================
+   NEUROGEN AI ASSISTANT - FLOATING CHATBOT WIDGET
+   All widget styles use ng- prefixes to avoid conflicts
+   with the main NeuroGen website.
+===================================================== */
+
+:root {
+  --ng-navy: #101b3b;
+  --ng-navy-dark: #091329;
+  --ng-blue: #3478f6;
+  --ng-purple: #7654e8;
+  --ng-cyan: #24c7e8;
+  --ng-page: #f4f7fd;
+  --ng-white: #ffffff;
+  --ng-text: #182442;
+  --ng-muted: #6d7892;
+  --ng-border: #e3e9f3;
+  --ng-gradient: linear-gradient(135deg, #24c7e8 0%, #3478f6 52%, #7654e8 100%);
+  --ng-font: "Segoe UI", Arial, sans-serif;
+}
+
+/* Demo page background only. Remove this body rule when embedding
+   the widget in the real NeuroGen website if the website sets its own body. */
+body {
+  margin: 0;
+  font-family: var(--ng-font);
+}
+
+/* Widget base */
+.ng-bot,
+.ng-bot * {
+  box-sizing: border-box;
+  font-family: var(--ng-font);
+}
+
+.ng-bot {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 999999;
+}
+
+/* Launcher */
+.ng-launcher {
+  min-height: 60px;
+  padding: 0 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--ng-gradient);
+  box-shadow: 0 9px 28px rgba(52, 120, 246, 0.38);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ng-launcher:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 13px 32px rgba(52, 120, 246, 0.46);
+}
+
+.ng-launcher:focus-visible,
+.ng-icon-btn:focus-visible,
+.ng-send:focus-visible,
+.ng-input:focus-visible,
+.ng-enquiry-form input:focus-visible {
+  outline: 3px solid var(--ng-cyan);
+  outline-offset: 3px;
+}
+
+.ng-launcher-symbol {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.ng-launcher-text {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Welcome prompt */
+.ng-popup {
+  position: absolute;
+  right: 0;
+  bottom: 76px;
+  width: 270px;
+  padding: 15px 35px 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--ng-text);
+  background: #fff;
+  border: 1px solid var(--ng-border);
+  border-radius: 15px 15px 4px 15px;
+  box-shadow: 0 12px 35px rgba(9, 19, 41, 0.18);
+  font-size: 13px;
+  line-height: 1.5;
+  animation: ngFadeUp 0.25s ease;
+}
+
+.ng-popup[hidden] {
+  display: none !important;
+}
+
+.ng-popup span {
+  color: var(--ng-muted);
+}
+
+.ng-popup-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 25px;
+  height: 25px;
+  border: 0;
+  background: transparent;
+  color: var(--ng-muted);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* Chat window */
+.ng-window {
+  position: absolute;
+  right: 0;
+  bottom: 76px;
+  width: 390px;
+  height: 590px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 120px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ng-white);
+  border: 1px solid rgba(227, 233, 243, 0.95);
+  border-radius: 20px;
+  box-shadow: 0 22px 60px rgba(9, 19, 41, 0.28);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(16px) scale(0.98);
+  transform-origin: bottom right;
+  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
+}
+
+.ng-bot[data-state="open"] .ng-window {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+    border: 1px solid #0d89bd;
+}
+
+.ng-bot[data-state="open"] .ng-launcher {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(0.75);
+}
+
+/* Header */
+.ng-header {
+  flex: 0 0 auto;
+  min-width: 0;
+  min-height: 82px;
+  padding: 14px 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  background: linear-gradient(120deg, #0a2f5b);
+  border-bottom: 3px solid #70af3d;
+}
+
+.ng-logo {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+}
+
+.ng-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.ng-header-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ng-header-text h2 {
+  margin: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ng-header-text p {
+  margin: 5px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #c8d4ef;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ng-online-dot {
+  width: 8px;
+  height: 8px;
+  display: inline-block;
+  border-radius: 50%;
+  background: #36d399;
+}
+
+.ng-icon-btn {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 9px;
+  color: #10659c;
+  background: #fff;
+  cursor: pointer;
+}
+
+.ng-icon-btn:hover {
+  background: #fff;
+}
+
+.ng-refresh-icon {
+  font-size: 25px;
+  line-height: 1;
+}
+
+.ng-close-icon {
+  font-size: 27px;
+  line-height: 1;
+}
+
+/* Conversation */
+.ng-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  background: var(--ng-page);
+  scroll-behavior: smooth;
+}
+
+.ng-messages[hidden] {
+  display: none !important;
+}
+
+.ng-msg {
+  max-width: 88%;
+  padding: 11px 14px;
+  overflow-wrap: anywhere;
+  border-radius: 15px;
+  font-size: 13px;
+  line-height: 1.6;
+  animation: ngFadeUp 0.2s ease;
+}
+
+.ng-msg.bot {
+  align-self: flex-start;
+  color: var(--ng-text);
+  background: #fff;
+  border: 1px solid var(--ng-border);
+  border-bottom-left-radius: 4px;
+}
+
+.ng-msg.user {
+  align-self: flex-end;
+  color: #fff;
+  background: linear-gradient(135deg, var(--ng-blue), var(--ng-purple));
+  border-bottom-right-radius: 4px;
+}
+
+.ng-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 0;
+}
+
+.ng-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8994aa;
+  animation: ngBounce 1.1s infinite;
+}
+
+.ng-typing span:nth-child(2) { animation-delay: 0.15s; }
+.ng-typing span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes ngBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* Enquiry form */
+.ng-enquiry {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 22px;
+  overflow-y: auto;
+  color: var(--ng-text);
+  background: var(--ng-page);
+}
+
+.ng-enquiry[hidden] {
+  display: none !important;
+}
+
+.ng-enquiry-icon {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 12px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--ng-blue);
+  background: #e8efff;
+  font-size: 23px;
+}
+
+.ng-enquiry h3 {
+  margin: 0 0 7px;
+  font-size: 17px;
+}
+
+.ng-enquiry > p {
+  margin: 0 0 15px;
+  color: var(--ng-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ng-enquiry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ng-enquiry-form label {
+  color: var(--ng-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ng-enquiry-form input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--ng-border);
+  border-radius: 9px;
+  color: var(--ng-text);
+  background: #fff;
+  font-size: 13px;
+}
+
+.ng-enquiry-form button {
+  margin-top: 8px;
+  padding: 12px;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: var(--ng-gradient);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ng-enquiry-note {
+  margin-top: 12px !important;
+}
+
+/* Message input */
+.ng-form {
+  flex: 0 0 auto;
+  padding: 11px 12px 6px;
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  border-top: 1px solid var(--ng-border);
+  background: #fff;
+}
+
+.ng-form[hidden] {
+  display: none !important;
+}
+
+.ng-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: 100px;
+  resize: none;
+  padding: 11px 13px;
+  border: 1px solid #dfe6f1;
+  border-radius: 13px;
+  outline: none;
+  color: var(--ng-text);
+  background: #f7f9fd;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.ng-input:focus {
+  border-color: var(--ng-blue);
+}
+
+.ng-send {
+  width: 43px;
+  height: 43px;
+  flex: 0 0 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--ng-gradient);
+  cursor: pointer;
+}
+
+.ng-send:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ng-send-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.ng-footnote {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 5px 10px 11px;
+  color: #8791a7;
+  background: #fff;
+  text-align: center;
+  font-size: 10px;
+}
+
+.ng-footnote[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes ngFadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Mobile: full-screen chat panel, launcher hidden while open */
+@media (max-width: 575px) {
+  .ng-bot {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .ng-window {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    transform: translateY(12px);
+  }
+
+  .ng-bot[data-state="open"] .ng-window {
+    transform: translateY(0);
+  }
+
+  .ng-header {
+    min-height: 76px;
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .ng-header-text h2 {
+    font-size: 15px;
+  }
+
+  .ng-icon-btn {
+    width: 33px;
+    height: 33px;
+    flex-basis: 33px;
+  }
+
+  .ng-messages {
+    padding: 15px;
+  }
+
+  .ng-form {
+    padding: 10px 12px 6px;
+  }
+
+  .ng-footnote {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ng-window, .ng-launcher, .ng-msg, .ng-popup {
+    transition: none;
+    animation: none;
+  }
+}

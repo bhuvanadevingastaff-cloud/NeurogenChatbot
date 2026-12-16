@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101b3b">
+  <title>NeuroGen AI Assistant</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Floating chatbot widget -->
+  <div id="ngBot" class="ng-bot" data-state="closed">
+
+    <!-- Optional welcome prompt above the launcher -->
+    <div id="ngPopup" class="ng-popup" hidden>
+      <button id="ngPopupClose" class="ng-popup-close" type="button"
+              aria-label="Dismiss welcome message">×</button>
+      <strong>Hello! I'm NeuroGen Assistant 👋</strong>
+      <span>Ask me about information on the NeuroGen website.</span>
+    </div>
+
+    <!-- Chat window -->
+    <section id="ngWindow" class="ng-window" role="dialog"
+             aria-modal="false" aria-labelledby="ngTitle" aria-hidden="true">
+
+      <header class="ng-header">
+        <div class="ng-logo">
+    <img src="../assets/chatbotLogo.jpg"
+         alt="NeuroGen AI Academy Logo">
+</div>
+
+        <div class="ng-header-text">
+          <h2 id="ngTitle">NeuroGen Assistant</h2>
+          <p><span class="ng-online-dot"></span> NeuroGen AI Academy</p>
+        </div>
+
+        <button id="ngClear" class="ng-icon-btn" type="button"
+                aria-label="Start a new chat" title="New chat">
+          <span class="ng-refresh-icon" aria-hidden="true">↻</span>
+        </button>
+
+        <button id="ngClose" class="ng-icon-btn" type="button"
+                aria-label="Close chat" title="Close">
+          <span class="ng-close-icon" aria-hidden="true">×</span>
+        </button>
+      </header>
+
+      <main id="ngMessages" class="ng-messages" aria-live="polite"
+            aria-relevant="additions"></main>
+
+      <!-- Shown instead of the chat when API returns status=show_form -->
+      <section id="ngEnquiry" class="ng-enquiry" hidden>
+        <div class="ng-enquiry-icon" aria-hidden="true">✉</div>
+        <h3>Connect with our team</h3>
+        <p>Please share your details for an enquiry.</p>
+
+        <form id="ngEnquiryForm" class="ng-enquiry-form">
+          <label for="ngName">Name</label>
+          <input id="ngName" name="name" type="text"
+                 placeholder="Your name" autocomplete="name" required>
+
+          <label for="ngPhone">Mobile number</label>
+          <input id="ngPhone" name="phone" type="tel"
+                 placeholder="Your mobile number" autocomplete="tel" required>
+
+          <label for="ngEmail">Email address</label>
+          <input id="ngEmail" name="email" type="email"
+                 placeholder="Your email address" autocomplete="email" required>
+
+          <button type="submit">Submit Enquiry</button>
+        </form>
+
+        <p id="ngEnquiryNote" class="ng-enquiry-note" hidden></p>
+      </section>
+
+      <form id="ngChatForm" class="ng-form" autocomplete="off">
+        <label for="ngInput" class="visually-hidden">Type your question</label>
+        <textarea id="ngInput" class="ng-input" rows="1" maxlength="1000"
+                  placeholder="Ask about NeuroGen..."></textarea>
+        <button id="ngSend" class="ng-send" type="submit"
+                aria-label="Send message">
+          <span class="ng-send-icon" aria-hidden="true">➤</span>
+        </button>
+      </form>
+
+      <p id="ngFootnote" class="ng-footnote">
+        Answers are based only on NeuroGen website information.
+      </p>
+    </section>
+
+    <!-- Floating launcher -->
+    <button id="ngLauncher" class="ng-launcher" type="button"
+            aria-label="Open NeuroGen chat assistant"
+            aria-expanded="false" aria-controls="ngWindow">
+      <span class="ng-launcher-symbol" aria-hidden="true">✦</span>
+      <span class="ng-launcher-text">Ask NeuroGen</span>
+    </button>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
