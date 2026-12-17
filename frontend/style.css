@@ -663,3 +663,32 @@ body {
   border-color: var(--ng-blue);
   background: #f7f9fd;
 }
+
+
+/* Suggested question chips inside chatbot */
+.ng-chip {
+    border: 1px solid #3b82f6;
+    background: #ffffff;
+    color: #172554;
+    padding: 9px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.ng-chip:hover {
+    background: #172554;
+    color: #ffffff;
+    border-color: #172554;
+}
+
+.ng-chip:focus-visible {
+    outline: 2px solid #8b5cf6;
+    outline-offset: 2px;
+}
+
+.ng-chip:active {
+    transform: scale(0.97);
+}

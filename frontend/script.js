@@ -17,20 +17,24 @@
 (() => {
   "use strict";
 
-  // Local development API.
-  // Change this URL when deploying the backend.
+  // -----------------------------------------------------
+  // API CONFIGURATION
+  // -----------------------------------------------------
+
   const API_BASE =
     window.NEUROGEN_CHAT_API || "http://127.0.0.1:8000";
 
   const WELCOME_MESSAGE =
     "Hello! Welcome to NeuroGen AI Academy. Ask me about information available on the NeuroGen website.";
 
-  // Browser storage key for chat history.
   const CHAT_STORAGE_KEY = "neurogen_chat_history_v1";
 
   const get = (id) => document.getElementById(id);
 
-  // Chatbot elements
+  // -----------------------------------------------------
+  // CHATBOT ELEMENTS
+  // -----------------------------------------------------
+
   const bot = get("ngBot");
   const launcher = get("ngLauncher");
   const chatWindow = get("ngWindow");
@@ -39,25 +43,166 @@
   const closeButton = get("ngClose");
   const clearButton = get("ngClear");
 
-  // Chat elements
   const messages = get("ngMessages");
+
   const chatForm = get("ngChatForm");
   const input = get("ngInput");
   const sendButton = get("ngSend");
 
-  // Enquiry form elements
+  // -----------------------------------------------------
+  // SUGGESTED QUESTIONS
+  // -----------------------------------------------------
+
+  // Create suggestion container inside chatbot if missing.
+
+  const suggestions = (() => {
+    let element = get("ngSuggestions");
+
+    if (!element && messages) {
+      element = document.createElement("div");
+
+      element.id = "ngSuggestions";
+      element.className = "ng-suggestions";
+
+      element.setAttribute(
+        "aria-label",
+        "Suggested questions"
+      );
+
+      messages.insertAdjacentElement(
+        "afterend",
+        element
+      );
+    }
+
+    return element;
+  })();
+
+  const SUGGESTED_QUESTIONS = [
+    {
+      label: "Start Learning AI",
+      question: "I'm a beginner. How should I start learning AI?"
+    },
+    {
+      label: "AI Career Opportunities",
+      question: "What career opportunities can AI skills offer?"
+    },
+    {
+      label: "Practical AI Projects",
+      question: "What practical AI projects can I build?"
+    },
+    {
+      label: "Plan My Learning Journey",
+      question: "How can I plan my AI learning journey?"
+    }
+  ];
+
+  function renderSuggestions() {
+    if (!suggestions) return;
+
+    suggestions.replaceChildren();
+
+    SUGGESTED_QUESTIONS.forEach((item) => {
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.className = "ng-chip";
+      button.textContent = item.label;
+
+      button.dataset.question = item.question;
+
+      button.addEventListener("click", () => {
+        sendQuestion(item.question);
+      });
+
+      suggestions.appendChild(button);
+    });
+
+    suggestions.hidden = false;
+  }
+
+  function hideSuggestions() {
+    if (suggestions) {
+      suggestions.hidden = true;
+    }
+  }
+
+  // Fallback styles for suggestion chips.
+
+  if (!document.getElementById("ngSuggestionStyles")) {
+    const style = document.createElement("style");
+
+    style.id = "ngSuggestionStyles";
+
+    style.textContent = `
+      .ng-suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 14px;
+        background: #f5f7fc;
+        border-top: 1px solid #e5eaf3;
+      }
+
+      .ng-suggestions[hidden] {
+        display: none !important;
+      }
+
+      .ng-chip {
+        border: 1px solid #3b82f6;
+        background: #ffffff;
+        color: #172554;
+        padding: 9px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .ng-chip:hover {
+        background: #172554;
+        color: #ffffff;
+        border-color: #172554;
+      }
+
+      .ng-chip:focus-visible {
+        outline: 2px solid #8b5cf6;
+        outline-offset: 2px;
+      }
+
+      .ng-chip:active {
+        transform: scale(0.97);
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+  // -----------------------------------------------------
+  // ENQUIRY FORM ELEMENTS
+  // -----------------------------------------------------
+
   const enquiry = get("ngEnquiry");
   const enquiryForm = get("ngEnquiryForm");
   const enquiryNote = get("ngEnquiryNote");
   const footnote = get("ngFootnote");
+
   const studyFields = get("ngStudyFields");
   const workFields = get("ngWorkFields");
+
   const statusRadios = document.querySelectorAll(
     'input[name="current_status"]'
   );
+
   const collegeInput = get("ngCollege");
   const companyInput = get("ngCompany");
+
   const enquiryBackButton = get("ngEnquiryBack");
+
+  // -----------------------------------------------------
+  // STATE VARIABLES
+  // -----------------------------------------------------
 
   let isSending = false;
   let enquiryMode = false;
@@ -71,7 +216,6 @@
   function formatAnswer(text) {
     let answer = String(text || "").trim();
 
-    // Format the NeuroGen courses list.
     if (
       /10\+ courses/i.test(answer) &&
       /01\s+CFA/i.test(answer)
@@ -102,6 +246,7 @@
         role: message.classList.contains("user")
           ? "user"
           : "bot",
+
         text: message.textContent || ""
       }));
 
@@ -137,6 +282,7 @@
       if (!Array.isArray(history)) return false;
 
       isRestoringHistory = true;
+
       messages.replaceChildren();
 
       history.forEach((item) => {
@@ -171,40 +317,30 @@
   // OPEN CHATBOT
   // -----------------------------------------------------
 
-  function openChat() {
+function openChat() {
     bot.dataset.state = "open";
 
-    chatWindow.setAttribute(
-      "aria-hidden",
-      "false"
-    );
+    chatWindow.setAttribute("aria-hidden", "false");
 
-    launcher.setAttribute(
-      "aria-expanded",
-      "true"
-    );
-
-    launcher.setAttribute(
-      "aria-label",
-      "Open NeuroGen chat assistant"
-    );
+    launcher.setAttribute("aria-expanded", "true");
 
     popup.hidden = true;
 
-    // Show welcome message only if there is no history.
-    if (
-      !messages.children.length &&
-      !enquiryMode
-    ) {
-      addMessage("bot", WELCOME_MESSAGE);
+    if (messages.children.length === 0) {
+        addMessage("bot", WELCOME_MESSAGE);
+    }
+
+    // Always show suggestions when opening the chatbot
+    if (!enquiryMode) {
+        renderSuggestions();
     }
 
     window.setTimeout(() => {
-      if (!enquiryMode) {
-        input.focus();
-      }
+        if (!enquiryMode) {
+            input.focus();
+        }
     }, 200);
-  }
+}
 
   // -----------------------------------------------------
   // CLOSE CHATBOT
@@ -238,7 +374,6 @@
     closeChat
   );
 
-  // Close chatbot using Escape key.
   document.addEventListener("keydown", (event) => {
     if (
       event.key === "Escape" &&
@@ -270,11 +405,7 @@
   // ADD CHAT MESSAGE
   // -----------------------------------------------------
 
-  function addMessage(
-    role,
-    text,
-    shouldSave = true
-  ) {
+  function addMessage(role, text, shouldSave = true) {
     const message = document.createElement("div");
 
     message.className =
@@ -282,7 +413,6 @@
         ? "ng-msg user"
         : "ng-msg bot";
 
-    // textContent prevents HTML/script injection.
     message.textContent =
       role === "bot"
         ? formatAnswer(text)
@@ -299,7 +429,8 @@
     return message;
   }
 
-  // Restore previous conversation when the page loads.
+  // Restore previous conversation on page load.
+
   loadChatHistory();
 
   // -----------------------------------------------------
@@ -342,6 +473,8 @@
   function showEnquiryOnly() {
     enquiryMode = true;
 
+    hideSuggestions();
+
     messages.hidden = true;
     chatForm.hidden = true;
 
@@ -353,7 +486,7 @@
   }
 
   // -----------------------------------------------------
-  // RETURN TO CHAT / NEW CHAT
+  // RESTORE CHAT VIEW / NEW CHAT
   // -----------------------------------------------------
 
   function restoreChatView(clearHistory = false) {
@@ -367,7 +500,6 @@
     footnote.hidden = false;
     enquiryNote.hidden = true;
 
-    // Clear conversation only when New Chat is clicked.
     if (clearHistory) {
       messages.replaceChildren();
 
@@ -381,6 +513,8 @@
       }
 
       addMessage("bot", WELCOME_MESSAGE);
+
+      renderSuggestions();
     }
   }
 
@@ -401,13 +535,15 @@
       return;
     }
 
-    // Display user message.
+    hideSuggestions();
+
     addMessage("user", cleanQuestion);
 
     input.value = "";
     input.style.height = "auto";
 
     isSending = true;
+
     sendButton.disabled = true;
 
     const typing = addTypingIndicator();
@@ -438,7 +574,8 @@
 
       typing.remove();
 
-      // Supported website question.
+      // Website-supported answer.
+
       if (
         data.status === "answer" &&
         typeof data.answer === "string" &&
@@ -450,8 +587,8 @@
         );
       }
 
-      // Unsupported or unrelated question.
-      // Display only the enquiry form.
+      // Unsupported question: show enquiry form only.
+
       else if (data.status === "show_form") {
         showEnquiryOnly();
       }
@@ -470,7 +607,6 @@
         error
       );
 
-      // Technical errors are not treated as unsupported questions.
       addMessage(
         "bot",
         "The assistant is temporarily unavailable. Please try again shortly."
@@ -491,74 +627,58 @@
   // CHAT FORM SUBMISSION
   // -----------------------------------------------------
 
-  chatForm.addEventListener(
-    "submit",
-    (event) => {
+  chatForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    sendQuestion(input.value);
+  });
+
+  // -----------------------------------------------------
+  // ENTER / SHIFT + ENTER
+  // -----------------------------------------------------
+
+  input.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey
+    ) {
       event.preventDefault();
 
-      sendQuestion(input.value);
-    }
-  );
-
-  // -----------------------------------------------------
-  // ENTER KEY AND SHIFT + ENTER
-  // -----------------------------------------------------
-
-  input.addEventListener(
-    "keydown",
-    (event) => {
-      // Enter sends the message.
       if (
-        event.key === "Enter" &&
-        !event.shiftKey
+        !isSending &&
+        !enquiryMode &&
+        input.value.trim()
       ) {
-        event.preventDefault();
-
-        if (
-          !isSending &&
-          !enquiryMode &&
-          input.value.trim()
-        ) {
-          chatForm.requestSubmit();
-        }
+        chatForm.requestSubmit();
       }
-
-      // Shift + Enter keeps the normal newline behaviour.
     }
-  );
+  });
 
   // -----------------------------------------------------
   // AUTO RESIZE INPUT
   // -----------------------------------------------------
 
-  input.addEventListener(
-    "input",
-    () => {
-      input.style.height = "auto";
+  input.addEventListener("input", () => {
+    input.style.height = "auto";
 
-      input.style.height =
-        `${Math.min(input.scrollHeight, 100)}px`;
-    }
-  );
+    input.style.height =
+      `${Math.min(input.scrollHeight, 100)}px`;
+  });
 
   // -----------------------------------------------------
   // NEW CHAT BUTTON
   // -----------------------------------------------------
 
-  clearButton.addEventListener(
-    "click",
-    () => {
-      if (isSending) return;
+  clearButton.addEventListener("click", () => {
+    if (isSending) return;
 
-      // Explicitly clear saved conversation.
-      restoreChatView(true);
+    restoreChatView(true);
 
-      input.focus();
-    }
-  );
+    input.focus();
+  });
 
   // -----------------------------------------------------
-  // ENQUIRY FORM: STUDYING / WORKING FIELDS
+  // ENQUIRY FORM STATUS FIELDS
   // -----------------------------------------------------
 
   function updateEnquiryStatusFields() {
@@ -570,11 +690,9 @@
       ? selected.value
       : "";
 
-    // Show college details for students.
     studyFields.hidden =
       status !== "Studying";
 
-    // Show company details for working people.
     workFields.hidden =
       status !== "Working";
 
@@ -596,43 +714,40 @@
   // BACK TO CHAT BUTTON
   // -----------------------------------------------------
 
-  enquiryBackButton.addEventListener(
-    "click",
-    () => {
-      // Do not clear the previous conversation.
-      restoreChatView();
+  enquiryBackButton.addEventListener("click", () => {
+    restoreChatView();
 
-      input.focus();
+    if (messages.children.length <= 1) {
+      renderSuggestions();
+    } else {
+      hideSuggestions();
     }
-  );
+
+    input.focus();
+  });
 
   // -----------------------------------------------------
   // ENQUIRY FORM SUBMISSION
   // -----------------------------------------------------
 
-  enquiryForm.addEventListener(
-    "submit",
-    (event) => {
-      event.preventDefault();
+  enquiryForm.addEventListener("submit", (event) => {
+    event.preventDefault();
 
-      // Current frontend-only validation.
-      // Backend integration is still required for actual submission.
-      const formData = new FormData(enquiryForm);
+    const formData = new FormData(enquiryForm);
 
-      const enquiryData = Object.fromEntries(
-        formData.entries()
-      );
+    const enquiryData = Object.fromEntries(
+      formData.entries()
+    );
 
-      console.log(
-        "NeuroGen enquiry preview:",
-        enquiryData
-      );
+    console.log(
+      "NeuroGen enquiry preview:",
+      enquiryData
+    );
 
-      enquiryNote.textContent =
-        "Your details have been validated. Enquiry submission will be enabled after backend integration.";
+    enquiryNote.textContent =
+      "Your details have been validated. Enquiry submission will be enabled after backend integration.";
 
-      enquiryNote.hidden = false;
-    }
-  );
+    enquiryNote.hidden = false;
+  });
 
 })();
