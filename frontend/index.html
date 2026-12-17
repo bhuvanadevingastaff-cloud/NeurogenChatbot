@@ -32,7 +32,7 @@
 
         <div class="ng-header-text">
           <h2 id="ngTitle">NeuroGen Assistant</h2>
-          <p><span class="ng-online-dot"></span> NeuroGen AI Academy</p>
+          <p><span class="ng-online-dot"></span>Online</p>
         </div>
 
         <button id="ngClear" class="ng-icon-btn" type="button"
@@ -56,18 +56,89 @@
         <p>Please share your details for an enquiry.</p>
 
         <form id="ngEnquiryForm" class="ng-enquiry-form">
-          <label for="ngName">Name</label>
-          <input id="ngName" name="name" type="text"
-                 placeholder="Your name" autocomplete="name" required>
+          <div class="ng-field">
+            <label for="ngName">Full Name <span>*</span></label>
+            <input id="ngName" name="name" type="text"
+                   placeholder="Enter your full name" autocomplete="name" required>
+          </div>
 
-          <label for="ngPhone">Mobile number</label>
-          <input id="ngPhone" name="phone" type="tel"
-                 placeholder="Your mobile number" autocomplete="tel" required>
+          <div class="ng-field">
+            <label for="ngPhone">Mobile Number <span>*</span></label>
+            <input id="ngPhone" name="phone" type="tel" inputmode="numeric"
+                   pattern="[0-9+() -]{8,18}" placeholder="Enter your mobile number"
+                   autocomplete="tel" required>
+          </div>
 
-          <label for="ngEmail">Email address</label>
-          <input id="ngEmail" name="email" type="email"
-                 placeholder="Your email address" autocomplete="email" required>
+          <div class="ng-field">
+            <label for="ngEmail">Email Address <span>*</span></label>
+            <input id="ngEmail" name="email" type="email"
+                   placeholder="Enter your email address" autocomplete="email" required>
+          </div>
 
+          <div class="ng-field">
+            <label for="ngCourse">Interested Course <span>*</span></label>
+            <select id="ngCourse" name="course" required>
+              <option value="">Select a course</option>
+              <option value="CFA">CFA – Certification of Foundation in Applied AI</option>
+              <option value="CAA">CAA – Certification of Advanced Applied AI</option>
+              <option value="DAA">DAA – Diploma in Applied AI</option>
+              <option value="IAA">IAA – Integrated Applied AI</option>
+              <option value="DMO">DMO – Diploma in Microsoft Office</option>
+              <option value="HDMO">HDMO – Honor Diploma in Microsoft Office</option>
+              <option value="Python Programming">Python Programming</option>
+              <option value="CDM">CDM – Certification in Digital Marketing</option>
+              <option value="Tally">Tally</option>
+              <option value="DTP">DTP – Desktop Publishing</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <fieldset class="ng-status-field">
+            <legend>Currently Working or Studying? <span>*</span></legend>
+            <label class="ng-radio-option"><input type="radio" name="current_status" value="Studying" required> <span>Studying</span></label>
+            <label class="ng-radio-option"><input type="radio" name="current_status" value="Working"> <span>Working</span></label>
+            <label class="ng-radio-option"><input type="radio" name="current_status" value="Not Working"> <span>Currently Not Working</span></label>
+          </fieldset>
+
+          <div id="ngStudyFields" class="ng-conditional-fields" hidden>
+            <div class="ng-field">
+              <label for="ngCollege">College / Institution Name <span>*</span></label>
+              <input id="ngCollege" name="college" type="text" placeholder="Enter college name">
+            </div>
+            <div class="ng-field">
+              <label for="ngDepartment">Department</label>
+              <input id="ngDepartment" name="department" type="text" placeholder="Enter department">
+            </div>
+            <div class="ng-field">
+              <label for="ngStudyYear">Year of Study</label>
+              <select id="ngStudyYear" name="study_year">
+                <option value="">Select year</option>
+                <option>1st Year</option><option>2nd Year</option>
+                <option>3rd Year</option><option>Final Year</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="ngWorkFields" class="ng-conditional-fields" hidden>
+            <div class="ng-field">
+              <label for="ngCompany">Company Name <span>*</span></label>
+              <input id="ngCompany" name="company" type="text" placeholder="Enter company name">
+            </div>
+            <div class="ng-field">
+              <label for="ngJobRole">Job Role / Designation</label>
+              <input id="ngJobRole" name="job_role" type="text" placeholder="Enter your job role">
+            </div>
+          </div>
+
+          <div class="ng-field">
+            <label for="ngRequirements">Additional Requirements</label>
+            <textarea id="ngRequirements" name="requirements" rows="3"
+                      placeholder="Tell us about your learning goals or questions"></textarea>
+          </div>
+
+          <button id="ngEnquiryBack" class="ng-enquiry-back" type="button">
+            ← Back to Chat
+          </button>
           <button type="submit">Submit Enquiry</button>
         </form>
 

@@ -1,8 +1,8 @@
 
 import os
 import json
-
 from pathlib import Path
+
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -40,7 +40,6 @@ client = genai.Client(api_key=API_KEY)
 # ==========================================
 
 def show_enquiry_form():
-
     return {
         "status": "show_form",
         "answer": None,
@@ -49,35 +48,143 @@ def show_enquiry_form():
 
 
 # ==========================================
-# 3. MAIN CHATBOT FUNCTION
+# 3. COMMON WEBSITE QUESTIONS
+# ==========================================
+
+def handle_common_website_questions(question):
+
+    q = question.lower().strip()
+    website_url = "https://www.neurogenaa.com/"
+
+    # Course fee information
+    fee_words = [
+        "fees", "fee", "price", "cost", "tuition"
+    ]
+
+    if any(word in q for word in fee_words):
+        return None
+
+    # Course questions
+    course_words = [
+        "course", "courses", "program", "programs"
+    ]
+
+    if any(word in q for word in course_words):
+        return {
+            "status": "answer",
+            "answer": (
+                "NeuroGen AI Academy offers the following courses:\n\n"
+                "01. CFA – Certification of Foundation in Applied AI\n"
+                "02. CAA – Certification of Advanced Applied AI\n"
+                "03. DAA – Diploma in Applied AI\n"
+                "04. IAA – Integrated Applied AI\n"
+                "05. DMO – Diploma in Microsoft Office\n"
+                "06. HDMO – Honor Diploma in Microsoft Office\n"
+                "07. Python Programming\n"
+                "08. CDM – Certification in Digital Marketing\n"
+                "09. Tally\n"
+                "10. DTP – Desktop Publishing"
+            ),
+            "sources": [website_url]
+        }
+
+    # Contact questions
+    contact_words = [
+        "contact", "speak", "talk", "team",
+        "reach", "phone", "email", "address",
+        "call", "location"
+    ]
+
+    if any(word in q for word in contact_words):
+        return {
+            "status": "answer",
+            "answer": (
+                "You can contact the NeuroGen AI Academy team "
+                "using the following details:\n\n"
+                "Address:\n"
+                "1/981/6 Main Road,\n"
+                "Opposite Rotary School,\n"
+                "Viswanatham, Sivakasi – 626189,\n"
+                "Tamil Nadu.\n\n"
+                "Phone: 9087427410\n"
+                "Email: Neurogenaiacademy@gmail.com\n\n"
+                "Working Hours:\n"
+                "Monday to Saturday, 9:00 AM – 9:00 PM."
+            ),
+            "sources": [website_url]
+        }
+
+    return None
+
+
+# ==========================================
+# 4. MAIN CHATBOT FUNCTION
 # ==========================================
 
 def ask_neurogen(question):
 
     question = question.strip()
 
+    # Empty question validation
     if not question:
         return show_enquiry_form()
 
+    # ==================================
+    # GREETING HANDLING
+    # ==================================
+
+    normalized_question = question.lower().strip(" .,!?")
+
+    greetings = [
+        "hi",
+        "hello",
+        "hey",
+        "good morning",
+        "good afternoon",
+        "good evening",
+        "hi there",
+        "hello there"
+    ]
+
+    if normalized_question in greetings:
+        return {
+            "status": "answer",
+            "answer": (
+                "Hello! Welcome to NeuroGen AI Academy. "
+                "How can I help you today?"
+            ),
+            "sources": []
+        }
+
+    # ==================================
+    # COMMON WEBSITE QUESTIONS
+    # ==================================
+
+    direct_answer = handle_common_website_questions(question)
+
+    if direct_answer is not None:
+        return direct_answer
+
+    # ==================================
+    # RAG + GEMINI PROCESSING
+    # ==================================
+
     try:
 
-        # Search only the NeuroGen ChromaDB knowledge base
         results = search_website(
             question,
             top_k=5
         )
 
         documents = results.get("documents", [[]])[0]
-
         metadatas = results.get("metadatas", [[]])[0]
-
         distances = results.get("distances", [[]])[0]
 
         if not documents or not distances:
             return show_enquiry_form()
 
         # ==================================
-        # 4. CHECK RETRIEVAL RELEVANCE
+        # CHECK RETRIEVAL RELEVANCE
         # ==================================
 
         relevant_context = []
@@ -120,7 +227,7 @@ WEBSITE CONTENT:
         )
 
         # ==================================
-        # 5. STRICT WEBSITE-ONLY INSTRUCTIONS
+        # STRICT WEBSITE-ONLY PROMPT
         # ==================================
 
         prompt = f"""
@@ -156,7 +263,7 @@ NEUROGEN WEBSITE CONTENT:
 """
 
         # ==================================
-        # 6. GEMINI RESPONSE
+        # GEMINI RESPONSE
         # ==================================
 
         response = client.models.generate_content(
@@ -174,13 +281,10 @@ NEUROGEN WEBSITE CONTENT:
         result = json.loads(response.text)
 
         answer = result.get("answer")
-
-        supporting_text = result.get(
-            "supporting_text"
-        )
+        supporting_text = result.get("supporting_text")
 
         # ==================================
-        # 7. VALIDATE THE RESPONSE
+        # VALIDATE RESPONSE
         # ==================================
 
         if result.get("status") != "answer":
@@ -196,45 +300,41 @@ NEUROGEN WEBSITE CONTENT:
             return show_enquiry_form()
 
         # ==================================
-        # 8. RETURN WEBSITE-SUPPORTED ANSWER
+        # RETURN ANSWER
         # ==================================
 
         return {
             "status": "answer",
             "answer": answer.strip(),
-            "sources": list(
-                dict.fromkeys(relevant_sources)
-            )
+            "sources": list(dict.fromkeys(relevant_sources))
         }
 
     except Exception as error:
 
         print("Chatbot processing error:", error)
 
-        # Do not expose error messages to website visitors
         return show_enquiry_form()
 
 
 # ==========================================
-# 9. CHATBOT TESTING
+# 5. CHATBOT TESTING
 # ==========================================
 
 if __name__ == "__main__":
 
     test_questions = [
-
+        "Hi",
+        "Hello",
         "What courses does NeuroGen offer?",
-
+        "What is your contact number?",
+        "I want to speak with your team",
         "What is the weather today?",
-
         "What are the course fees?"
-
     ]
 
     for question in test_questions:
 
         print("\n" + "=" * 50)
-
         print("QUESTION:", question)
 
         result = ask_neurogen(question)
